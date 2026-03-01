@@ -74,12 +74,16 @@ function getUserGeoData() {
                     resolve([latitude, longitude]);
                 },
                 (error) => {
-                    document.getElementById('status').textContent = `Error fetching location: ${error.message}`;
+                    const statusEl = document.getElementById('status');
+                    if (statusEl) statusEl.textContent = `Error fetching location: ${error.message}`;
+                    console.error(`Error fetching location: ${error.message}`);
                     reject(`Error fetching location: ${error.message}`);
                 }
             );
         } else {
-            document.getElementById('status').textContent = 'Geolocation is not supported by this browser.';
+            const statusEl = document.getElementById('status');
+            if (statusEl) statusEl.textContent = 'Geolocation is not supported by this browser.';
+            console.error('Geolocation is not supported by this browser.');
             reject('Geolocation is not supported by this browser.');
         }
     });
@@ -113,7 +117,7 @@ async function initializeMap(roomId) {
 
         map = new kakao.maps.Map(container, options);
 
-        kakao.maps.event.addListener(map, 'tilesloaded', function() {
+        kakao.maps.event.addListener(map, 'tilesloaded', function () {
             console.log("Map tiles fully loaded");
             socket.emit('requestMarkerPositions', roomId);
         });
@@ -171,16 +175,16 @@ function setupSocketListeners(roomId) {
     // 초기 관리자 상태 요청
     socket.emit('getAdminStatus', roomId);
 
-    socket.on('markerPositions', function(positions) {
+    socket.on('markerPositions', function (positions) {
         console.log("Received marker positions:", positions);
         if (positions.start) {
-            updateMarkerPosition({type: 'start', lat: positions.start.lat, lng: positions.start.lng});
+            updateMarkerPosition({ type: 'start', lat: positions.start.lat, lng: positions.start.lng });
         }
         if (positions.end) {
-            updateMarkerPosition({type: 'end', lat: positions.end.lat, lng: positions.end.lng});
+            updateMarkerPosition({ type: 'end', lat: positions.end.lat, lng: positions.end.lng });
         }
     });
-    
+
 }
 
 function handleAdminStatus(status) {
@@ -736,7 +740,7 @@ function updateUserList() {
                 kickButton.onclick = () => kickUser(user);
                 userItem.appendChild(kickButton);
             }
-            
+
             userList.appendChild(userItem);
         });
     } else {
@@ -942,8 +946,8 @@ function calculateDistance(point1, point2) {
     const Δλ = (lon2 - lon1) * Math.PI / 180;
 
     const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
-              Math.cos(φ1) * Math.cos(φ2) *
-              Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+        Math.cos(φ1) * Math.cos(φ2) *
+        Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
     return R * c;
